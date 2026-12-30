@@ -74,7 +74,7 @@ There could also be retain cycles that we would like to omit. It's because not e
 To do so we need to specify filters:
 
 ```objc
-NSMutableArray *filters = @[
+NSArray<FBGraphEdgeFilterBlock> *filters = @[
   FBFilterBlockWithObjectIvarRelation([UIView class], @"_subviewCache"),
 ];
 
@@ -87,7 +87,7 @@ FBRetainCycleDetector *detector = [[FBRetainCycleDetector alloc] initWithConfigu
 NSSet *retainCycles = [detector findRetainCycles];
 ```
 
-Every filter is a block that having two `FBObjectiveCGraphElement` objects can say, if their relation is valid.
+Every filter is an `FBGraphEdgeFilterBlock`. It receives the `FBObjectiveCGraphElement` that holds a reference, the name of the reference (usually an ivar name) and the class of the referenced object, any of which can be `nil`. If a filter returns `FBGraphEdgeInvalid`, the reference is filtered out and the remaining filters are not called for it; `FBGraphEdgeValid` leaves the reference to the other filters.
 
 Check [FBStandardGraphEdgeFilters](FBRetainCycleDetector/Filtering/FBStandardGraphEdgeFilters.h) to learn more about how to use filters.
 
